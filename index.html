@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Apparel Store</title>
+    <!-- Bootstrap CSS CDN -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      crossorigin="anonymous"
+    />
+    <!-- Google Fonts - Inter -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        font-family: "Inter", sans-serif;
+        background-color: #f8f9fa;
+      }
+      .navbar {
+        background-color: #212529; /* Dark background for navbar */
+      }
+      .navbar-brand,
+      .nav-link {
+        color: #ffffff !important;
+        font-weight: 500;
+      }
+      .nav-link:hover {
+        color: #adb5bd !important;
+      }
+      .hero-section {
+        /* Background image removed, keeping the overlay for text contrast */
+        background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5));
+        color: white;
+        padding: 100px 0;
+        text-align: center;
+        border-radius: 0 0 15px 15px; /* Rounded bottom corners */
+        margin-bottom: 40px;
+      }
+      .product-card {
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        overflow: hidden; /* Ensures rounded corners apply to image */
+      }
+      .product-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+      }
+      .product-card img {
+        border-radius: 15px 15px 0 0; /* Rounded top corners for image */
+        height: 250px; /* Fixed height for product images */
+        object-fit: cover; /* Ensures images cover the area without distortion */
+        /* Image source removed, showing a blank placeholder or broken image icon */
+        content: ""; /* Ensures the img tag still takes up space */
+        background-color: #e9ecef; /* Placeholder background color */
+        display: block; /* Make it a block element to take height */
+      }
+      .product-card .card-body {
+        padding: 20px;
+      }
+      .product-card .card-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin-bottom: 10px;
+        color: #343a40;
+      }
+      .product-card .card-text {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #007bff; /* Price color */
+        margin-bottom: 15px;
+      }
+      .btn-primary {
+        background-color: #007bff;
+        border-color: #007bff;
+        border-radius: 8px;
+        font-weight: 500;
+        transition: background-color 0.2s ease, border-color 0.2s ease;
+      }
+      .btn-primary:hover {
+        background-color: #0056b3;
+        border-color: #0056b3;
+      }
+      .btn-outline-secondary {
+        border-radius: 8px;
+        font-weight: 500;
+        transition: background-color 0.2s ease, color 0.2s ease;
+      }
+      .btn-outline-secondary:hover {
+        background-color: #6c757d;
+        color: white;
+      }
+      .footer {
+        background-color: #212529;
+        color: #ffffff;
+        padding: 50px 0;
+        margin-top: 60px;
+        border-radius: 15px 15px 0 0; /* Rounded top corners */
+      }
+      .footer h5 {
+        color: #ffffff;
+        margin-bottom: 20px;
+        font-weight: 600;
+      }
+      .footer p,
+      .footer a {
+        color: #adb5bd;
+        text-decoration: none;
+      }
+      .footer a:hover {
+        color: #ffffff;
+      }
+      .form-control {
+        border-radius: 8px;
+      }
+      .form-label {
+        color: #adb5bd;
+      }
+      /* Custom message box styles */
+      .message-box {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background-color: #28a745;
+        color: white;
+        padding: 15px 20px;
+        border-radius: 8px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        z-index: 1050;
+        display: none; /* Hidden by default */
+        opacity: 0;
+        transition: opacity 0.5s ease-in-out;
+      }
+      .message-box.show {
+        display: block;
+        opacity: 1;
+      }
+      /* Cart Modal Styling */
+      .modal-content {
+        border-radius: 15px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+      }
+      .modal-header {
+        border-bottom: none;
+        padding-bottom: 0;
+      }
+      .modal-title {
+        font-weight: 600;
+        color: #343a40;
+      }
+      .modal-body ul {
+        list-style: none;
+        padding: 0;
+      }
+      .modal-body ul li {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 0;
+        border-bottom: 1px solid #eee;
+      }
+      .modal-body ul li:last-child {
+        border-bottom: none;
+      }
+      .cart-item-info {
+        flex-grow: 1;
+      }
+      .cart-item-info span {
+        display: block;
+      }
+      .cart-item-name {
+        font-weight: 500;
+        color: #343a40;
+      }
+      .cart-item-price {
+        font-size: 0.9em;
+        color: #6c757d;
+      }
+      .cart-item-remove {
+        background: none;
+        border: none;
+        color: #dc3545;
+        font-size: 1.2em;
+        cursor: pointer;
+        padding: 5px;
+        border-radius: 5px;
+        transition: background-color 0.2s ease;
+      }
+      .cart-item-remove:hover {
+        background-color: #f8d7da;
+      }
+      .cart-total {
+        font-size: 1.3rem;
+        font-weight: 700;
+        text-align: right;
+        margin-top: 20px;
+        color: #007bff;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top shadow-sm">
+      <div class="container">
+        <a class="navbar-brand fs-4 fw-bold" href="#">Apparel Store</a>
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navbarNav"
+          aria-controls="navbarNav"
+          aria-expanded="false"
+          aria-label="Toggle navigation"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav ms-auto">
+            <li class="nav-item">
+              <a class="nav-link active" aria-current="page" href="#">Home</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#products">Shop</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#">Categories</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#contact">Contact Us</a>
+            </li>
+            <li class="nav-item">
+              <!-- Cart link with data-bs-toggle and data-bs-target for modal -->
+              <a
+                class="nav-link"
+                href="#"
+                id="cart-link"
+                data-bs-toggle="modal"
+                data-bs-target="#cartModal"
+                >Cart (<span id="cart-count">0</span>)</a
+              >
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+      <div class="container">
+        <h1 class="display-3 fw-bold mb-4">Discover Your Style</h1>
+        <p class="lead mb-5">
+          Explore our latest collection of trendy apparel for every occasion.
+        </p>
+        <a
+          href="#products"
+          class="btn btn-primary btn-lg rounded-pill px-4 py-2"
+          >Shop Now</a
+        >
+      </div>
+    </section>
+
+    <!-- Product Listing Section -->
+    <section id="products" class="container my-5">
+      <h2 class="text-center mb-5 fw-bold text-dark">Our Latest Collection</h2>
+      <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+        <!-- Product Card 1: T-Shirt -->
+        <div class="col">
+          <div class="card product-card h-100">
+            <img
+              src=""
+              class="card-img-top"
+              alt="Men's Casual T-Shirt"
+              onerror="this.onerror=null; this.src='data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs='; this.style.backgroundColor='#e9ecef';"
+            />
+            <div class="card-body d-flex flex-column">
+              <h5 class="card-title">Classic Cotton Tee</h5>
+              <p class="card-text">$29.99</p>
+              <div class="mt-auto d-flex justify-content-between">
+                <button
+                  class="btn btn-primary flex-grow-1 me-2 buy-now-btn"
+                  data-product-name="Classic Cotton Tee"
+                  data-product-price="29.99"
+                >
+                  Buy Now
+                </button>
+                <button
+                  class="btn btn-outline-secondary flex-grow-1 add-to-cart-btn"
+                  data-product-name="Classic Cotton Tee"
+                  data-product-price="29.99"
+                >
+                  Add to Cart
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Product Card 2: Jeans -->
+        <div class="col">
+          <div class="card product-card h-100">
+            <img
+              src=""
+              class="card-img-top"
+              alt="Women's Skinny Jeans"
+              onerror="this.onerror=null; this.src='data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs='; this.style.backgroundColor='#e9ecef';"
+            />
+            <div class="card-body d-flex flex-column">
+              <h5 class="card-title">Premium Slim Fit Jeans</h5>
+              <p class="card-text">$69.99</p>
+              <div class="mt-auto d-flex justify-content-between">
+                <button
+                  class="btn btn-primary flex-grow-1 me-2 buy-now-btn"
+                  data-product-name="Premium Slim Fit Jeans"
+                  data-product-price="69.99"
+                >
+                  Buy Now
+                </button>
+                <button
+                  class="btn btn-outline-secondary flex-grow-1 add-to-cart-btn"
+                  data-product-name="Premium Slim Fit Jeans"
+                  data-product-price="69.99"
+                >
+                  Add to Cart
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Product Card 3: Dress -->
+        <div class="col">
+          <div class="card product-card h-100">
+            <img
+              src=""
+              class="card-img-top"
+              alt="Floral Summer Dress"
+              onerror="this.onerror=null; this.src='data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs='; this.style.backgroundColor='#e9ecef';"
+            />
+            <div class="card-body d-flex flex-column">
+              <h5 class="card-title">Elegant Summer Dress</h5>
+              <p class="card-text">$49.99</p>
+              <div class="mt-auto d-flex justify-content-between">
+                <button
+                  class="btn btn-primary flex-grow-1 me-2 buy-now-btn"
+                  data-product-name="Elegant Summer Dress"
+                  data-product-price="49.99"
+                >
+                  Buy Now
+                </button>
+                <button
+                  class="btn btn-outline-secondary flex-grow-1 add-to-cart-btn"
+                  data-product-name="Elegant Summer Dress"
+                  data-product-price="49.99"
+                >
+                  Add to Cart
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Product Card 4: Hoodie -->
+        <div class="col">
+          <div class="card product-card h-100">
+            <img
+              src=""
+              class="card-img-top"
+              alt="Unisex Hoodie"
+              onerror="this.onerror=null; this.src='data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs='; this.style.backgroundColor='#e9ecef';"
+            />
+            <div class="card-body d-flex flex-column">
+              <h5 class="card-title">Comfortable Hoodie</h5>
+              <p class="card-text">$54.99</p>
+              <div class="mt-auto d-flex justify-content-between">
+                <button
+                  class="btn btn-primary flex-grow-1 me-2 buy-now-btn"
+                  data-product-name="Comfortable Hoodie"
+                  data-product-price="54.99"
+                >
+                  Buy Now
+                </button>
+                <button
+                  class="btn btn-outline-secondary flex-grow-1 add-to-cart-btn"
+                  data-product-name="Comfortable Hoodie"
+                  data-product-price="54.99"
+                >
+                  Add to Cart
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Product Card 5: Jacket -->
+        <div class="col">
+          <div class="card product-card h-100">
+            <img
+              src=""
+              class="card-img-top"
+              alt="Men's Leather Jacket"
+              onerror="this.onerror=null; this.src='data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs='; this.style.backgroundColor='#e9ecef';"
+            />
+            <div class="card-body d-flex flex-column">
+              <h5 class="card-title">Stylish Bomber Jacket</h5>
+              <p class="card-text">$89.99</p>
+              <div class="mt-auto d-flex justify-content-between">
+                <button
+                  class="btn btn-primary flex-grow-1 me-2 buy-now-btn"
+                  data-product-name="Stylish Bomber Jacket"
+                  data-product-price="89.99"
+                >
+                  Buy Now
+                </button>
+                <button
+                  class="btn btn-outline-secondary flex-grow-1 add-to-cart-btn"
+                  data-product-name="Stylish Bomber Jacket"
+                  data-product-price="89.99"
+                >
+                  Add to Cart
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Product Card 6: Shoes -->
+        <div class="col">
+          <div class="card product-card h-100">
+            <img
+              src=""
+              class="card-img-top"
+              alt="Women's Running Shoes"
+              onerror="this.onerror=null; this.src='data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs='; this.style.backgroundColor='#e9ecef';"
+            />
+            <div class="card-body d-flex flex-column">
+              <h5 class="card-title">Sporty Sneakers</h5>
+              <p class="card-text">$79.99</p>
+              <div class="mt-auto d-flex justify-content-between">
+                <button
+                  class="btn btn-primary flex-grow-1 me-2 buy-now-btn"
+                  data-product-name="Sporty Sneakers"
+                  data-product-price="79.99"
+                >
+                  Buy Now
+                </button>
+                <button
+                  class="btn btn-outline-secondary flex-grow-1 add-to-cart-btn"
+                  data-product-name="Sporty Sneakers"
+                  data-product-price="79.99"
+                >
+                  Add to Cart
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="container">
+        <div class="row">
+          <!-- Feedback Form -->
+          <div class="col-md-6 mb-4 mb-md-0">
+            <h5 class="mb-4">Send Us Your Feedback</h5>
+            <form>
+              <div class="mb-3">
+                <label for="feedbackName" class="form-label">Name</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="feedbackName"
+                  placeholder="Your Name"
+                  required
+                />
+              </div>
+              <div class="mb-3">
+                <label for="feedbackEmail" class="form-label"
+                  >Email address</label
+                >
+                <input
+                  type="email"
+                  class="form-control"
+                  id="feedbackEmail"
+                  placeholder="name@example.com"
+                  required
+                />
+              </div>
+              <div class="mb-3">
+                <label for="feedbackMessage" class="form-label">Message</label>
+                <textarea
+                  class="form-control"
+                  id="feedbackMessage"
+                  rows="3"
+                  placeholder="Your feedback..."
+                  required
+                ></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary">
+                Submit Feedback
+              </button>
+            </form>
+          </div>
+
+          <!-- Contact Us Section -->
+          <div class="col-md-6">
+            <h5 id="contact" class="mb-4">Contact Us</h5>
+            <p><strong>Address:</strong> 123 Apparel Lane, New York, 12345</p>
+            <p><strong>Phone:</strong> +1 (555) 123-4567</p>
+            <p><strong>Email:</strong> info@storeapparel.com</p>
+            <p><strong>Follow Us:</strong></p>
+            <div class="d-flex">
+              <a href="#" class="text-white me-3">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="24"
+                  height="24"
+                  fill="currentColor"
+                  class="bi bi-facebook"
+                  viewBox="0 0 16 16"
+                >
+                  <path
+                    d="M16 8.049c0-4.446-3.582-8.05-8-8.05C3.58 0-.002 3.603-.002 8.05c0 4.017 2.926 7.347 6.75 7.951v-5.625h-2.03V8.05H6.75V6.275c0-2.017 1.195-3.131 3.022-3.131.876 0 1.791.157 1.791.157v1.953H10.5a1.19 1.19 0 0 0-1.183 1.16v1.51h3.221l-.52 3.22H9.124V16c3.824-.604 6.75-3.934 6.75-7.951z"
+                  />
+                </svg>
+              </a>
+              <a href="#" class="text-white me-3">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="24"
+                  height="24"
+                  fill="currentColor"
+                  class="bi bi-twitter"
+                  viewBox="0 0 16 16"
+                >
+                  <path
+                    d="M5.026 15c6.038 0 9.341-5.003 9.341-9.334 0-.14 0-.282-.006-.422A6.685 6.685 0 0 0 16 3.542a6.658 6.658 0 0 1-1.889.518 3.301 3.301 0 0 0 1.447-1.817 6.533 6.533 0 0 1-2.087.793A3.286 3.286 0 0 0 7.875 6.03a9.325 9.325 0 0 1-6.767-3.429 3.289 3.289 0 0 0 1.025 4.305A3.27 3.27 0 0 1 .42 4.689v.048a3.294 3.294 0 0 0 2.625 3.221 3.295 3.295 0 0 1-.475.07 3.288 3.288 0 0 1-.45-.042 3.294 3.294 0 0 0 3.067 2.277A6.588 6.588 0 0 1 .78 13.58a6.32 6.32 0 0 1-.78-.045 9.344 9.344 0 0 0 5.026 1.459z"
+                  />
+                </svg>
+              </a>
+              <a href="#" class="text-white">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="24"
+                  height="24"
+                  fill="currentColor"
+                  class="bi bi-instagram"
+                  viewBox="0 0 16 16"
+                >
+                  <path
+                    d="M8 0C5.829 0 5.556.01 4.703.048 3.85.088 3.269.222 2.76.42a3.917 3.917 0 0 0-1.417.923A3.927 3.927 0 0 0 .42 2.76C.222 3.269.087 3.85.048 4.703.01 5.555 0 5.827 0 8.001c0 2.172.01 2.444.048 3.297.04.852.174 1.433.372 1.942.205.526.478.972.923 1.417.444.445.89.719 1.416.923.509.198 1.09.333 1.942.372C5.555 15.99 5.827 16 8 16s2.444-.01 3.297-.048c.852-.04 1.433-.174 1.942-.372.526-.205.972-.478 1.417-.923.445-.444.719-.89.923-1.416.198-.509.333-1.09.372-1.942.038-.852.048-1.125.048-3.297 0-2.172-.01-2.444-.048-3.297-.04-.852-.174-1.433-.372-1.942a3.917 3.917 0 0 0-.923-1.417A3.927 3.927 0 0 0 13.24 0.42c-.509-.198-1.09-.333-1.942-.372C10.444.01 10.172 0 8 0zm0 1.5c2.16 0 2.414.01 3.247.047.82.038 1.137.16 1.387.252.29.109.43.228.588.386.158.158.277.29.386.588.092.25.214.567.252 1.387.037.833.047 1.08.047 3.247s-.01 2.414-.047 3.247c-.038.82-.16 1.137-.252 1.387a2.149 2.149 0 0 1-.386.588c-.158.158-.29.277-.588.386-.25.092-.567.214-1.387.252-.833.037-1.08.047-3.247.047s-2.414-.01-3.247-.047c-.82-.038-1.137-.16-1.387-.252a2.149 2.149 0 0 1-.588-.386c-.158-.158-.277-.29-.386-.588-.092-.25-.214-.567-.252-1.387-.037-.833-.047-1.08-.047-3.247s.01-2.414.047-3.247c.038-.82.16-1.137.252-1.387.109-.29.228-.43.386-.588.158-.158.29-.277.588-.386.25-.092.567-.214 1.387-.252C5.586 1.51 5.839 1.5 8 1.5z"
+                  />
+                  <path
+                    d="M8 3.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM8 4.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7zm0 2a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"
+                  />
+                </svg>
+              </a>
+            </div>
+          </div>
+        </div>
+        <hr class="my-4 border-secondary" />
+        <div class="text-center">
+          <p class="mb-0">&copy; 2025 Apparel Store.Co All rights reserved.</p>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Custom Message Box -->
+    <div id="messageBox" class="message-box"></div>
+
+    <!-- Cart Modal -->
+    <div
+      class="modal fade"
+      id="cartModal"
+      tabindex="-1"
+      aria-labelledby="cartModalLabel"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="cartModalLabel">Your Shopping Cart</h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <ul id="cart-items-list">
+              <!-- Cart items will be dynamically added here -->
+            </ul>
+            <div class="d-flex justify-content-end align-items-center mt-3">
+              <div class="cart-total me-3">
+                Total: $<span id="cart-total-price">0.00</span>
+              </div>
+              <button type="button" class="btn btn-primary" id="checkout-btn">
+                Checkout
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bootstrap JS CDN (Bundle with Popper) -->
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+      crossorigin="anonymous"
+    ></script>
+
+    <script>
+      let cartItems = []; // Array to store cart items
+      const cartCountElement = document.getElementById("cart-count");
+      const messageBox = document.getElementById("messageBox");
+      const cartItemsList = document.getElementById("cart-items-list");
+      const cartTotalPriceElement = document.getElementById("cart-total-price");
+      const checkoutButton = document.getElementById("checkout-btn");
+
+      // Function to display a temporary message
+      function showMessage(message, type = "success") {
+        messageBox.textContent = message;
+        messageBox.style.backgroundColor =
+          type === "success" ? "#28a745" : "#dc3545";
+        messageBox.classList.add("show");
+        setTimeout(() => {
+          messageBox.classList.remove("show");
+        }, 3000); // Message disappears after 3 seconds
+      }
+
+      // Function to render cart items in the modal
+      function renderCart() {
+        cartItemsList.innerHTML = ""; // Clear existing items
+        let total = 0;
+        let totalQuantity = 0;
+
+        if (cartItems.length === 0) {
+          cartItemsList.innerHTML =
+            '<li class="text-center text-muted">Your cart is empty.</li>';
+        } else {
+          cartItems.forEach((item, index) => {
+            const listItem = document.createElement("li");
+            listItem.innerHTML = `
+                        <div class="cart-item-info">
+                            <span class="cart-item-name">${
+                              item.productName
+                            } (x${item.quantity})</span>
+                            <span class="cart-item-price">$${(
+                              item.productPrice * item.quantity
+                            ).toFixed(2)}</span>
+                        </div>
+                        <button class="cart-item-remove" data-index="${index}">&times;</button>
+                    `;
+            cartItemsList.appendChild(listItem);
+            total += item.productPrice * item.quantity;
+            totalQuantity += item.quantity;
+          });
+        }
+
+        cartTotalPriceElement.textContent = total.toFixed(2);
+        cartCountElement.textContent = totalQuantity; // Update navbar cart count
+      }
+
+      // Add to Cart functionality
+      document.querySelectorAll(".add-to-cart-btn").forEach((button) => {
+        button.addEventListener("click", (event) => {
+          const productName = event.target.dataset.productName;
+          const productPrice = parseFloat(event.target.dataset.productPrice);
+
+          // Check if product already exists in cart
+          const existingItemIndex = cartItems.findIndex(
+            (item) => item.productName === productName
+          );
+
+          if (existingItemIndex > -1) {
+            cartItems[existingItemIndex].quantity++;
+          } else {
+            cartItems.push({ productName, productPrice, quantity: 1 });
+          }
+
+          renderCart(); // Re-render cart to update count and list
+          showMessage(`${productName} added to cart!`);
+        });
+      });
+
+      // Buy Now functionality (adds to cart and then simulates checkout)
+      document.querySelectorAll(".buy-now-btn").forEach((button) => {
+        button.addEventListener("click", (event) => {
+          const productName = event.target.dataset.productName;
+          const productPrice = parseFloat(event.target.dataset.productPrice);
+
+          // Add to cart first
+          const existingItemIndex = cartItems.findIndex(
+            (item) => item.productName === productName
+          );
+          if (existingItemIndex > -1) {
+            cartItems[existingItemIndex].quantity++;
+          } else {
+            cartItems.push({ productName, productPrice, quantity: 1 });
+          }
+          renderCart(); // Update cart display
+
+          showMessage(
+            `Purchasing ${productName} for $${productPrice}! Redirecting to checkout...`,
+            "success"
+          );
+          // Simulate a redirect after a short delay
+          setTimeout(() => {
+            console.log(`Simulated purchase of ${productName}. Cart cleared.`);
+            cartItems = []; // Clear cart after simulated purchase
+            renderCart(); // Update cart display after clearing
+            // window.location.href = '/checkout'; // Uncomment for actual redirect
+          }, 1500);
+        });
+      });
+
+      // Event listener for removing items from the cart (delegated to parent)
+      cartItemsList.addEventListener("click", (event) => {
+        if (event.target.classList.contains("cart-item-remove")) {
+          const indexToRemove = parseInt(event.target.dataset.index);
+          const removedItemName = cartItems[indexToRemove].productName;
+
+          // Decrement quantity or remove item if quantity is 1
+          if (cartItems[indexToRemove].quantity > 1) {
+            cartItems[indexToRemove].quantity--;
+            showMessage(`Quantity of ${removedItemName} reduced.`);
+          } else {
+            cartItems.splice(indexToRemove, 1); // Remove item from array
+            showMessage(`${removedItemName} removed from cart.`, "error");
+          }
+          renderCart(); // Re-render cart
+        }
+      });
+
+      // Event listener for the Cart link in the navbar to render cart when modal opens
+      document
+        .getElementById("cart-link")
+        .addEventListener("click", renderCart);
+
+      // Checkout button functionality
+      checkoutButton.addEventListener("click", () => {
+        if (cartItems.length > 0) {
+          showMessage(
+            "Proceeding to checkout! Thank you for your purchase.",
+            "success"
+          );
+          console.log("Checkout initiated:", cartItems);
+          cartItems = []; // Clear cart after checkout
+          renderCart(); // Update cart display
+          // In a real app, you'd redirect to a payment gateway or order confirmation page
+          // Example: window.location.href = '/checkout-page';
+        } else {
+          showMessage(
+            "Your cart is empty. Please add items before checking out.",
+            "error"
+          );
+        }
+      });
+
+      // Feedback Form Submission (basic client-side handling)
+      document
+        .querySelector(".footer form")
+        .addEventListener("submit", function (event) {
+          event.preventDefault(); // Prevent default form submission
+          const name = document.getElementById("feedbackName").value;
+          const email = document.getElementById("feedbackEmail").value;
+          const message = document.getElementById("feedbackMessage").value;
+
+          if (name && email && message) {
+            showMessage(
+              "Thank you for your feedback! We will get back to you soon.",
+              "success"
+            );
+            // Clear the form
+            this.reset();
+          } else {
+            showMessage("Please fill in all feedback fields.", "error");
+          }
+        });
+    </script>
+  </body>
+</html>
